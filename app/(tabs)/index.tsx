@@ -5,6 +5,7 @@ import {
   FlatList, // FlatList for the main grid
   TextInput, Alert, StatusBar, Modal, Dimensions, Platform, ScrollView, ActivityIndicator
 } from 'react-native';
+
 // Import DraggableFlatList separately
 import DraggableFlatList, { RenderItemParams, ScaleDecorator } from 'react-native-draggable-flatlist';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -37,10 +38,10 @@ interface System {
   floors: Floor[];
 }
 
-// --- NEW Data Interfaces ---
+// nEW Data Interfaces
 interface LiveDataPoint {
-  [key: string]: number; // e.g., { "P1": 5.2, "P2": 10.1 }
-  timestamp: number; // For time-series
+  [key: string]: number; 
+  timestamp: number; 
 }
 type LiveDataHistory = LiveDataPoint[];
 
@@ -69,7 +70,7 @@ const numGridCols = 4;
 const totalGapSpace = (numGridCols - 1) * gap;
 const cardWidth = (windowWidth - 40 - totalGapSpace) / numGridCols;
 
-// --- Chart Colors ---
+// Chart Colors
 const chartColors = ["#00FFC2", "#FF5733", "#FFC300", "#5856D6", "#34AADC", "#DA34DC", "#34DC75", "#DC345B"];
 
 export default function HomeScreen() {
@@ -93,13 +94,14 @@ export default function HomeScreen() {
   const [newSystemDescription, setNewSystemDescription] = useState('');
   const [newFloorName, setNewFloorName] = useState('');
 
-  // --- New Config States for Pin Settings Feature ---
+  // New Config States for Pin Settings Feature
+  const [selectedConfigPin, setSelectedConfigPin] = useState('1'); // NEW: Track selected pin
   const [config1, setConfig1] = useState('clck');
   const [config2, setConfig2] = useState('Test Signal');
   const [config3, setConfig3] = useState('PDB');
   const [fault, setFault] = useState('COMP TH');
 
-  // --- Graph State ---
+  // Graph State
   const [liveDataHistory, setLiveDataHistory] = useState<LiveDataHistory>([]);
   const [activeGraphTab, setActiveGraphTab] = useState<'time' | 'xy'>('time');
   const [allSystemPins, setAllSystemPins] = useState<string[]>([]);
@@ -111,7 +113,7 @@ export default function HomeScreen() {
 
   const router = useRouter();
 
-  // --- API Call Functions ---
+  // API Call Functions
 
   const fetchSystems = useCallback(async () => {
     try {
@@ -469,7 +471,7 @@ export default function HomeScreen() {
     backToOptions();
   };
 
-  // --- Drag and Drop Handler ---
+  // Drag and Drop Handler
   const handleDragEnd = ({ data: reorderedFloors }: { data: Floor[] }) => {
     if (!selectedSystem) return;
     const updatedSystem = { ...selectedSystem, floors: reorderedFloors };
@@ -523,7 +525,7 @@ export default function HomeScreen() {
   };
 
 
-  // --- Render Functions ---
+  // Render Functions 
   const renderSystemCard = ({ item }: { item: System }) => (
     <TouchableOpacity style={styles.systemCard} onPress={() => openSystemOptionsModal(item)}>
         <View style={styles.systemHeader}>
@@ -583,7 +585,6 @@ export default function HomeScreen() {
   }, [selectedSystem, handleDeleteFloor]);
 
 
-  // --- Main Return ---
   return (
       <SafeAreaView style={styles.container}>
         <StatusBar barStyle="light-content" />
@@ -612,7 +613,6 @@ export default function HomeScreen() {
              }
            />
 
-        {/* --- ADD SYSTEM MODAL --- */}
         <Modal visible={isAddSystemModalVisible} onRequestClose={() => setAddSystemModalVisible(false)} transparent={true} animationType="fade" >
            <View style={styles.modalBackdrop}>
                <View style={styles.modalView}>
@@ -631,7 +631,6 @@ export default function HomeScreen() {
             </View>
         </Modal>
 
-         {/* --- FLOOR MANAGER MODAL --- */}
          <Modal visible={isFloorManagerModalVisible} onRequestClose={backToOptions} transparent={true} animationType="fade">
              <TouchableOpacity style={styles.modalBackdrop} activeOpacity={1} onPress={backToOptions}>
                  {selectedSystem && (
@@ -660,7 +659,6 @@ export default function HomeScreen() {
          </Modal>
 
 
-        {/* --- ADD FLOOR MODAL --- */}
         <Modal visible={isAddFloorModalVisible} onRequestClose={backToFloorManager} transparent={true} animationType="fade">
            <View style={styles.modalBackdrop}>
                <View style={styles.modalView}>
@@ -678,7 +676,6 @@ export default function HomeScreen() {
             </View>
         </Modal>
         
-        {/* --- SYSTEM OPTIONS MODAL --- */}
         <Modal visible={isSystemOptionsModalVisible} onRequestClose={() => setSystemOptionsModalVisible(false)} transparent={true} animationType="fade">
            <TouchableOpacity style={styles.modalBackdrop} activeOpacity={1} onPress={() => setSystemOptionsModalVisible(false)}>
                <View style={[styles.modalView, styles.systemOptionsModalView]}>
@@ -733,12 +730,25 @@ export default function HomeScreen() {
             </TouchableOpacity>
         </Modal>
 
-        {/* --- NEW PIN SETTINGS MODAL --- */}
         <Modal visible={isPinSettingsModalVisible} transparent animationType="slide">
           <View style={styles.modalBackdrop}>
             <View style={[styles.modalView, {width: '90%', maxWidth: 450}]}>
               <Text style={styles.modalTitle}>System Configuration</Text>
               
+              <View style={styles.configGroup}>
+                <Text style={styles.configHeader}>Select Pin</Text>
+                <View style={styles.chipRow}>
+                  {['1', '2', '3', '4', '5', '6', '7', '8'].map(p => (
+                    <TouchableOpacity 
+                      key={p} 
+                      style={[styles.chip, {width: 40, alignItems: 'center'}, selectedConfigPin === p && styles.chipActive]} 
+                      onPress={() => setSelectedConfigPin(p)}>
+                      <Text style={[styles.chipText, selectedConfigPin === p && {color: '#000'}]}>{p}</Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              </View>
+
               <View style={styles.configGroup}>
                 <Text style={styles.configHeader}>Config 1</Text>
                 <View style={styles.chipRow}>
@@ -777,7 +787,6 @@ export default function HomeScreen() {
                 <View style={styles.faultDisplay}><Text style={styles.faultText}>{fault}</Text></View>
               </View>
 
-              {/* FIXED BUTTON PROPORTIONS*/}
               <TouchableOpacity style={[styles.button, styles.backButton]} onPress={backToOptions}>
                 <Text style={styles.buttonText}>Apply & Close</Text>
               </TouchableOpacity>
@@ -785,7 +794,6 @@ export default function HomeScreen() {
           </View>
         </Modal>
 
-        {/* --- GENERATE GRAPHS MODAL --- */}
         <Modal visible={isGenerateGraphsModalVisible} onRequestClose={backToOptions} transparent={true} animationType="fade">
            <View style={styles.modalBackdrop}>
                <View style={styles.largeModalView}>
@@ -809,17 +817,6 @@ export default function HomeScreen() {
                   <View style={styles.graphContent}>
                     {isGraphLoading ? (
                       <ActivityIndicator size="large" color="#00FFC2" style={{flex: 1}} />
-                    ) : graphError ? (
-                      <View style={styles.graphErrorContainer}>
-                        <MaterialCommunityIcons name="alert-circle-outline" size={48} color="#e74c3c" />
-                        <Text style={styles.graphErrorText}>{graphError}</Text>
-                        <TouchableOpacity 
-                          style={[styles.button, styles.cancelButton, {marginTop: 20, flex: 0, paddingHorizontal: 20, marginRight: 0}]} 
-                          onPress={fetchLivePinData}
-                        >
-                          <Text style={styles.buttonText}>Retry</Text>
-                        </TouchableOpacity>
-                      </View>
                     ) : (
                       <>
                         <View style={styles.chartControls}>
@@ -835,30 +832,6 @@ export default function HomeScreen() {
                                 </TouchableOpacity>
                               ))}
                             </ScrollView>
-                          )}
-                          {activeGraphTab === 'xy' && (
-                            <View style={styles.xyControls}>
-                              <Text style={styles.xyLabel}>X-Axis:</Text>
-                              {allSystemPins.map((pin) => (
-                                <TouchableOpacity 
-                                  key={`x-${pin}`} 
-                                  style={[styles.pinToggleSmall, xyPlotPins.x === pin && {backgroundColor: '#007AFF'}]}
-                                  onPress={() => setXyPin('x', pin)}
-                                >
-                                  <Text style={[styles.pinToggleTextSmall, xyPlotPins.x === pin && {color: '#fff'}]}>{pin}</Text>
-                                </TouchableOpacity>
-                              ))}
-                              <Text style={styles.xyLabel}>Y-Axis:</Text>
-                              {allSystemPins.map((pin) => (
-                                <TouchableOpacity 
-                                  key={`y-${pin}`} 
-                                  style={[styles.pinToggleSmall, xyPlotPins.y === pin && {backgroundColor: '#007AFF'}]}
-                                  onPress={() => setXyPin('y', pin)}
-                                >
-                                  <Text style={[styles.pinToggleTextSmall, xyPlotPins.y === pin && {color: '#fff'}]}>{pin}</Text>
-                                </TouchableOpacity>
-                              ))}
-                            </View>
                           )}
                         </View>
 
@@ -978,7 +951,7 @@ export default function HomeScreen() {
   );
 }
 
-// --- NEW Chart Theme ---
+// NEW Chart Theme
 const victoryChartTheme = {
   axis: {
     style: {
@@ -1000,7 +973,7 @@ const victoryChartTheme = {
 };
 
 
-// --- Styles ---
+// Styles
 const styles = StyleSheet.create({
     container: { flex: 1, backgroundColor: '#000000' },
     header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 20, paddingTop: 20, paddingBottom: 10, },
@@ -1116,7 +1089,7 @@ const styles = StyleSheet.create({
         backgroundColor: '#1E1E1E',
         borderRadius: 20,
         padding: 25,
-        alignItems: 'stretch', // This is correct
+        alignItems: 'stretch', 
     },
     graphTabsContainer: {
       flexDirection: 'row',
@@ -1271,7 +1244,7 @@ const styles = StyleSheet.create({
         alignSelf: 'center',  
     },
 
-    // NEW PIN SETTINGS STYLES
+    
     configGroup: { marginBottom: 15 },
     configHeader: { color: '#00FFC2', fontSize: 14, fontWeight: 'bold', marginBottom: 8 },
     chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
